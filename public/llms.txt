@@ -1,0 +1,41 @@
+
+# Habeebu Rahman K C
+
+> Personal portfolio of Habeebu Rahman K C, a Python Full-Stack Developer based in Calicut, Kerala, India.
+
+## About
+
+Habeebu builds full-stack web applications using Python, Django, Django REST Framework, React, and PostgreSQL.
+
+The portfolio contains professional experience, selected projects, technical skills, and development journal entries.
+
+## Main Pages
+
+- [Home](https://habeeburahman.com/)
+- [About](https://habeeburahman.com/about)
+- [Experience](https://habeeburahman.com/experience)
+- [Projects](https://habeeburahman.com/projects)
+- [Journal](https://habeeburahman.com/journal)
+
+## Technical Skills
+
+- Python
+- Django
+- Django REST Framework
+- React
+- JavaScript
+- PostgreSQL
+- MySQL
+- Redis
+- Docker
+- Linux
+- Nginx
+- AWS
+
+## Projects
+
+See the projects page for information about applications, technologies, features, and implementation details.
+
+## Contact
+
+Visit the portfolio contact section for professional enquiries.

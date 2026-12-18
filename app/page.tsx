@@ -476,8 +476,11 @@ export default function Home() {
                           className="group flex flex-col items-center justify-center gap-2 py-2"
                           title={skill}
                         >
+                          
                           <TechIcon
                             size={30}
+                            aria-hidden="true"
+                            focusable="false"
                             style={
                               {
                                 '--brand-color': brandColor || 'var(--color-ink)',
@@ -485,6 +488,7 @@ export default function Home() {
                             }
                             className="text-[var(--color-muted)] opacity-70 transition-all duration-300 group-hover:scale-110 group-hover:!text-[var(--brand-color)] group-hover:opacity-100"
                           />
+
 
                           <span className="text-[11px] text-[var(--color-muted)] transition-colors duration-300 group-hover:text-[var(--color-ink)]">
                             {skill}

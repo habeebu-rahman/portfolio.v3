@@ -6,13 +6,6 @@ import BackButton from '@/components/BackButton';
 export default function NotFound() {
   return (
     <section className="not-found page-shell">
-      <Image
-        src="/images/404/astronaut-404.webp"
-        alt="An astronaut drifting through empty space"
-        width={220}
-        height={220}
-        className="mx-auto mb-6 h-auto w-40 sm:w-52"
-      />
       <p className="section-index">SIGNAL LOST / PAGE NOT FOUND</p>
       <h1>
         This page is <em>missing.</em>
