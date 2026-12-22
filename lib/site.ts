@@ -155,6 +155,561 @@ export type JournalPost = {
 };
 
 export const posts: JournalPost[] = [
+
+
+{
+  slug: 'docker-setup-and-essential-commands',
+  title: 'Docker Setup and Essential Commands for Developers',
+  excerpt:
+    'A practical guide to installing Docker, understanding images and containers, creating Dockerfiles, managing volumes and networks, and running multi-container applications with Docker Compose.',
+  date: '2026-12-22',
+  category: 'Development',
+  readTime: '8 min read',
+  tags: [
+    'Docker',
+    'Containerization',
+    'DevOps',
+    'Docker Compose',
+    'Dockerfile',
+    'Linux',
+    'Deployment',
+    'Full-Stack Development',
+  ],
+  content: `
+## Introduction
+
+Docker is a platform that helps developers build, package, distribute, and run applications inside containers.
+
+It solves a common development problem: an application works perfectly on one computer but fails on another because of different software versions, dependencies, or configurations.
+
+With Docker, we can package an application and its required dependencies into a Docker Image and run it inside a Container.
+
+This note covers Docker installation, essential commands, Dockerfiles, images, containers, volumes, networks, and Docker Compose.
+
+## 1. Install Docker
+
+Docker Desktop is a convenient option for Windows and macOS developers. On Windows, Docker Desktop commonly uses the WSL 2 backend.
+
+**Windows**
+
+1. Install or update WSL 2.
+2. Download Docker Desktop from the official website.
+3. Run the installer.
+4. Enable the WSL 2 backend if prompted.
+5. Start Docker Desktop.
+6. Verify the installation.
+
+Official download:
+https://www.docker.com/products/docker-desktop/
+
+**Ubuntu / Linux**
+
+Install Docker Engine using the official Docker installation instructions:
+
+https://docs.docker.com/engine/install/ubuntu/
+
+After installation, check the service:
+
+\`\`\`bash
+sudo systemctl status docker
+sudo systemctl start docker
+sudo systemctl enable docker
+\`\`\`
+
+**Verify Docker installation**
+
+\`\`\`bash
+docker --version
+docker compose version
+docker info
+docker run hello-world
+\`\`\`
+
+- \`docker --version\`: Check the Docker CLI version.
+- \`docker compose version\`: Check the Compose plugin version.
+- \`docker info\`: Display Docker Engine information.
+- \`docker run hello-world\`: Test whether Docker can pull and run a container.
+
+## 2. Basic Docker Concepts
+
+Before using Docker commands, understand these important terms.
+
+- **Dockerfile:** A text file containing instructions to build an image.
+- **Image:** A read-only template used to create containers.
+- **Container:** A running or stopped instance of an image.
+- **Registry:** A service that stores and distributes Docker images.
+- **Volume:** Persistent storage used by containers.
+- **Network:** Allows containers to communicate.
+- **Docker Compose:** A tool for defining and managing multi-container applications.
+
+## 3. Essential Docker Commands
+
+These commands are useful for everyday Docker operations.
+
+**Check Docker information**
+
+\`\`\`bash
+docker --version
+docker info
+docker system df
+docker version
+\`\`\`
+
+**Download and manage images**
+
+\`\`\`bash
+docker pull nginx
+docker pull python:3.12-slim
+docker images
+docker image ls
+docker image inspect nginx
+docker image rm nginx
+\`\`\`
+
+Important commands:
+
+- \`docker pull\`: Download an image from a registry.
+- \`docker images\`: List locally available images.
+- \`docker image inspect\`: View image details.
+- \`docker image rm\`: Remove an image.
+
+**Run containers**
+
+\`\`\`bash
+docker run nginx
+docker run -d nginx
+docker run -d --name my-nginx nginx
+docker run -d -p 8080:80 nginx
+docker run -it ubuntu bash
+\`\`\`
+
+Important options:
+
+- \`-d\`: Run the container in the background.
+- \`-p\`: Publish a host port to a container port.
+- \`--name\`: Assign a container name.
+- \`-it\`: Run interactively with a terminal.
+
+**Manage containers**
+
+\`\`\`bash
+docker ps
+docker ps -a
+docker start my-nginx
+docker stop my-nginx
+docker restart my-nginx
+docker pause my-nginx
+docker unpause my-nginx
+docker rm my-nginx
+docker rm -f my-nginx
+\`\`\`
+
+- \`docker ps\`: List running containers.
+- \`docker ps -a\`: List all containers.
+- \`docker start\`: Start a stopped container.
+- \`docker stop\`: Stop a running container.
+- \`docker restart\`: Restart a container.
+- \`docker rm\`: Remove a stopped container.
+- \`docker rm -f\`: Force-remove a container.
+
+## 4. View Logs and Access Containers
+
+These commands are useful when debugging containerized applications.
+
+\`\`\`bash
+docker logs my-nginx
+docker logs -f my-nginx
+docker logs --tail 100 my-nginx
+docker exec -it my-nginx sh
+docker exec -it my-nginx bash
+docker inspect my-nginx
+docker stats
+docker top my-nginx
+\`\`\`
+
+- \`docker logs\`: Display container logs.
+- \`docker logs -f\`: Follow live logs.
+- \`docker exec\`: Execute a command inside a running container.
+- \`docker inspect\`: Display detailed container information.
+- \`docker stats\`: Monitor container resource usage.
+- \`docker top\`: Display processes running inside a container.
+
+Note: Some minimal images do not include Bash. Use \`sh\` when Bash is unavailable.
+
+## 5. Create a Dockerfile
+
+A Dockerfile contains instructions used to build a Docker image.
+
+Example Python Flask project:
+
+Project structure:
+
+\`\`\`text
+my-project/
+├── app.py
+├── requirements.txt
+└── Dockerfile
+\`\`\`
+
+**app.py**
+
+\`\`\`python
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Hello from Docker!"
+
+app.run(host="0.0.0.0", port=5000)
+\`\`\`
+
+**requirements.txt**
+
+\`\`\`text
+flask
+\`\`\`
+
+**Dockerfile**
+
+\`\`\`dockerfile
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 5000
+
+CMD ["python", "app.py"]
+\`\`\`
+
+Important Dockerfile instructions:
+
+- \`FROM\`: Select the base image.
+- \`WORKDIR\`: Set the working directory.
+- \`COPY\`: Copy files into the image.
+- \`RUN\`: Execute commands during image building.
+- \`EXPOSE\`: Document the intended container port.
+- \`CMD\`: Define the default startup command.
+
+## 6. Build and Run a Docker Image
+
+Navigate to the project directory.
+
+**Build an image**
+
+\`\`\`bash
+docker build -t my-flask-app .
+\`\`\`
+
+- \`docker build\`: Build an image using a Dockerfile.
+- \`-t\`: Assign a name and optional tag.
+- \`.\`: Use the current directory as the build context.
+
+**Run the application**
+
+\`\`\`bash
+docker run -d -p 5000:5000 --name my-app my-flask-app
+\`\`\`
+
+Open the application:
+
+\`\`\`text
+http://localhost:5000
+\`\`\`
+
+**Useful image commands**
+
+\`\`\`bash
+docker build -t my-app:v1 .
+docker tag my-app:v1 username/my-app:v1
+docker push username/my-app:v1
+docker pull username/my-app:v1
+\`\`\`
+
+Before pushing, authenticate with the appropriate registry.
+
+## 7. Docker Volumes and Persistent Storage
+
+Containers can be removed and recreated. Data stored only in a container's writable filesystem may be lost when the container is removed.
+
+Docker Volumes provide persistent storage separately from the container lifecycle.
+
+**Create and manage volumes**
+
+\`\`\`bash
+docker volume create my-volume
+docker volume ls
+docker volume inspect my-volume
+docker volume rm my-volume
+docker volume prune
+\`\`\`
+
+**Run a container with a volume**
+
+\`\`\`bash
+docker run -d \\
+  --name database \\
+  -e POSTGRES_PASSWORD=secret \\
+  -v postgres-data:/var/lib/postgresql/data \\
+  postgres:16
+\`\`\`
+
+**Bind mount example**
+
+\`\`\`bash
+docker run -d \\
+  --name my-nginx \\
+  -p 8080:80 \\
+  -v ./html:/usr/share/nginx/html:ro \\
+  nginx
+\`\`\`
+
+- **Volume:** Docker-managed persistent storage.
+- **Bind mount:** Connects a specific host directory or file to a container.
+- **tmpfs:** Provides temporary in-memory storage on supported Linux environments.
+
+## 8. Docker Networks
+
+Docker Networks allow containers to communicate with one another.
+
+**Create and manage networks**
+
+\`\`\`bash
+docker network ls
+docker network create my-network
+docker network inspect my-network
+docker network connect my-network my-container
+docker network disconnect my-network my-container
+docker network rm my-network
+\`\`\`
+
+**Run containers on the same network**
+
+\`\`\`bash
+docker network create app-network
+
+docker run -d \\
+  --name database \\
+  --network app-network \\
+  -e POSTGRES_PASSWORD=secret \\
+  postgres:16
+
+docker run -d \\
+  --name redis \\
+  --network app-network \\
+  redis:7
+\`\`\`
+
+Containers connected to a user-defined bridge network can communicate using their container names as hostnames.
+
+For example, the backend can connect to PostgreSQL using:
+
+\`\`\`text
+database:5432
+\`\`\`
+
+## 9. Docker Compose
+
+Docker Compose helps define and manage multiple containers using a YAML configuration file.
+
+It is useful for applications that contain a backend, frontend, database, cache, or other services.
+
+Example project:
+
+\`\`\`text
+my-project/
+├── backend/
+│   └── Dockerfile
+└── compose.yaml
+\`\`\`
+
+**compose.yaml**
+
+\`\`\`yaml
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: myapp
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+
+volumes:
+  postgres_data:
+\`\`\`
+
+**Start and manage services**
+
+\`\`\`bash
+docker compose up
+docker compose up -d
+docker compose down
+docker compose ps
+docker compose logs
+docker compose logs -f backend
+docker compose restart
+docker compose build
+docker compose pull
+\`\`\`
+
+Important commands:
+
+- \`docker compose up\`: Build and start services.
+- \`docker compose up -d\`: Start services in the background.
+- \`docker compose down\`: Stop and remove Compose containers and networks.
+- \`docker compose ps\`: List services and their status.
+- \`docker compose logs\`: View service logs.
+- \`docker compose build\`: Build service images.
+
+Note: \`docker compose down\` normally preserves named volumes. Use \`docker compose down -v\` only when you intentionally want to remove the associated Compose-managed volumes and their data.
+
+## 10. Docker Cleanup Commands
+
+Docker may accumulate unused images, stopped containers, networks, and build cache.
+
+These commands help clean up unused resources.
+
+\`\`\`bash
+docker container prune
+docker image prune
+docker image prune -a
+docker network prune
+docker volume prune
+docker builder prune
+docker system prune
+\`\`\`
+
+**Important:** Cleanup commands can permanently remove resources.
+
+- \`docker container prune\`: Remove stopped containers.
+- \`docker image prune\`: Remove dangling images.
+- \`docker image prune -a\`: Remove unused images.
+- \`docker network prune\`: Remove unused networks.
+- \`docker volume prune\`: Remove unused volumes.
+- \`docker builder prune\`: Remove unused build cache.
+- \`docker system prune\`: Remove unused Docker resources.
+
+Avoid using volume cleanup commands without checking which data may be deleted.
+
+## 11. Useful Docker Commands for Troubleshooting
+
+When an application fails inside a container, these commands can help identify the problem.
+
+\`\`\`bash
+docker ps -a
+docker logs my-container
+docker inspect my-container
+docker stats
+docker exec -it my-container sh
+docker port my-container
+docker events
+docker system df
+\`\`\`
+
+Common problems:
+
+- **Container exits immediately:** Check the application logs and startup command.
+- **Port already in use:** Check whether another application is using the host port.
+- **Database connection failure:** Check network configuration, credentials, and database readiness.
+- **Data disappears:** Check whether persistent volumes are configured.
+- **Image build fails:** Check the Dockerfile, build context, dependencies, and network access.
+
+## 12. Docker Security Best Practices
+
+Docker containers provide isolation, but they still need proper security configuration.
+
+Recommended practices:
+
+- Use trusted and maintained base images.
+- Avoid running applications as root where possible.
+- Never store passwords or API keys directly in Dockerfiles.
+- Use environment variables or appropriate secrets-management solutions.
+- Scan images for known vulnerabilities.
+- Keep Docker Engine and images updated.
+- Avoid unnecessary privileged containers.
+- Configure CPU and memory limits where appropriate.
+- Use a suitable .dockerignore file to exclude unnecessary files.
+
+Example .dockerignore:
+
+\`\`\`text
+.git
+.venv
+venv
+__pycache__
+.env
+node_modules
+dist
+build
+\`\`\`
+
+Do not include sensitive files in the Docker build context.
+
+## 13. Useful Docker Commands Quick Reference
+
+| Task | Command |
+| --- | --- |
+| Check version | \`docker --version\` |
+| Pull image | \`docker pull nginx\` |
+| List images | \`docker images\` |
+| Build image | \`docker build -t app .\` |
+| Run container | \`docker run -d app\` |
+| List containers | \`docker ps -a\` |
+| Stop container | \`docker stop name\` |
+| Remove container | \`docker rm name\` |
+| View logs | \`docker logs name\` |
+| Access container | \`docker exec -it name sh\` |
+| List volumes | \`docker volume ls\` |
+| List networks | \`docker network ls\` |
+| Start Compose | \`docker compose up -d\` |
+| Stop Compose | \`docker compose down\` |
+| Clean unused resources | \`docker system prune\` |
+
+## Key Takeaways
+
+Docker is an important tool for modern application development and deployment.
+
+A developer should understand:
+
+- Installing and configuring Docker.
+- Creating Dockerfiles.
+- Building and managing images.
+- Running and debugging containers.
+- Managing persistent data using volumes.
+- Connecting containers using networks.
+- Running multiple services using Docker Compose.
+- Publishing images to container registries.
+- Applying basic container security practices.
+
+## Conclusion
+
+Docker makes application packaging and deployment more consistent by providing a standardized way to run applications with their dependencies.
+
+Whether you are developing a Django backend, React frontend, PostgreSQL database, or a complete full-stack application, Docker can simplify your development and deployment workflow.
+
+This note is a practical reference for the Docker commands and concepts used in everyday development.
+  `,
+},
   
 {
   slug: 'essential-commands-for-full-stack-developers',
